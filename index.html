@@ -6,116 +6,182 @@
 <title>Ashby Chart Explorer</title>
 <meta name="claude:search" content="Interactive Ashby materials selection charts on log-log axes, built from an 18-chart Ashby chart collection and the Ashby appendices of useful solutions and material indices. Zoom and pan 16 property charts, place guideline slopes and limits, look up design indices by function and constraint, rank materials, and read the standard equations. Resembles Ashby diagrams or a CES EduPack style chart explorer.">
 <style>
-:root{--bg:#f7f7f5;--panel:#fff;--ink:#1d1f23;--mute:#60656e;--line:#d9dbe0;--grid:#e6e7ea;--acc:#c2410c;--chart:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#15171a;--panel:#1e2125;--ink:#e8e9ec;--mute:#9aa0a9;--line:#33373d;--grid:#2a2d32;--acc:#fb923c;--chart:#1a1d21}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+:root{--surface:#dfe5ec;--c200:#f3f6f9;--c400:#e9eef3;--c500:#e4eaf0;--carved:#d1dae3;--ink:#1f2733;--ink2:#46505e;--ink3:#5c6775;--ink4:#8b95a3;--acc:#ff6a1f;--edge:#b93f08;--wash:#ffe7da;--info:#1f6fb5;--good:#2e8c63;--warn:#d9a21b;--bad:#c23a50;--keyedge:#c9d2dc;
+--raised:0 0 3px rgba(31,39,51,.08),-6px -6px 14px rgba(255,255,255,.7),10px 12px 28px rgba(31,39,51,.14),inset 0 1px 0 #fff;
+--carvedsh:inset 0 0 3px rgba(31,39,51,.12),inset 5px 5px 12px rgba(31,39,51,.16),inset -4px -4px 10px rgba(255,255,255,.75);
+--raised-s:0 0 2px rgba(31,39,51,.08),-3px -3px 8px rgba(255,255,255,.7),5px 6px 14px rgba(31,39,51,.14),inset 0 1px 0 #fff;
+--carved-s:inset 0 0 2px rgba(31,39,51,.12),inset 3px 3px 7px rgba(31,39,51,.16),inset -3px -3px 6px rgba(255,255,255,.75);
+--gridc:rgba(139,149,163,.18);--gridc2:rgba(139,149,163,.09);--glow:rgba(255,106,31,.35);
+--bg:var(--surface);--panel:var(--surface);--mute:var(--ink3);--line:var(--gridc);--grid:var(--gridc2);--chart:transparent}
+[data-theme=graphite]{--surface:#1e222a;--c200:#2a2f38;--c400:#22272f;--c500:#262b34;--carved:#171b21;--ink:#e9eef5;--ink2:#b6c0ce;--ink3:#a0abba;--ink4:#7a8594;--wash:rgba(255,106,31,.22);--keyedge:#12151a;--edge:#b93f08;
+--raised:0 0 3px rgba(0,0,0,.55),-6px -6px 14px rgba(255,255,255,.05),10px 12px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);
+--carvedsh:inset 0 0 3px rgba(0,0,0,.55),inset 5px 5px 12px rgba(0,0,0,.55),inset -4px -4px 10px rgba(255,255,255,.043);
+--raised-s:0 0 2px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.05),5px 6px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05);
+--carved-s:inset 0 0 2px rgba(0,0,0,.55),inset 3px 3px 7px rgba(0,0,0,.55),inset -3px -3px 6px rgba(255,255,255,.043);
+--gridc:rgba(139,149,163,.22);--gridc2:rgba(139,149,163,.1)}
+*,*::before,*::after{box-sizing:border-box;border:0}
+:focus{outline:none}
+:focus-visible{outline:2px solid #ff6a1f;outline-offset:3px}
+html{background:var(--surface)}
+body{margin:0;background:var(--surface);color:var(--ink);font:400 14px/1.45 Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+[data-motion=reduced] *,[data-motion=reduced] *::before,[data-motion=reduced] *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:24px 20px 8px;max-width:1440px;margin:0 auto}
+header h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-1.02px;line-height:1.1}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+#hint{margin:12px 0 0;color:var(--ink2);font-size:13px}
+.wrap{display:block;max-width:1440px;margin:0 auto;padding:12px 20px 36px}
+.card{background:var(--surface);border-radius:26px;box-shadow:var(--raised);padding:20px}
+.card h2{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--ink)}
+label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:12px 0 4px}
+.mute{color:var(--ink3);font-size:12.5px}
+.carvedbox .mute,.sumbox .mute,.note .mute{color:var(--ink2)}
+a{color:var(--ink);font-weight:600}
+/* controls */
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--surface);border-radius:12px;padding:8px 16px;min-height:36px;cursor:pointer;margin:0 0 4px;box-shadow:var(--raised-s),0 4px 0 var(--keyedge);transition:transform .12s ease-out,box-shadow .12s ease-out}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(4px);box-shadow:var(--raised-s),0 1px 0 var(--keyedge)}
+button:disabled{color:var(--ink4);cursor:not-allowed}
+button.on,button.acc,.next{background:var(--acc);color:#1f2733;box-shadow:var(--raised-s),0 4px 0 var(--edge),0 8px 16px var(--glow)}
+button.on:active,button.acc:active,.next:active{box-shadow:var(--raised-s),0 1px 0 var(--edge),0 4px 10px var(--glow)!important}
+.next{margin-top:20px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--carved);border-radius:12px;min-height:44px;padding:8px 12px;box-shadow:var(--carved-s);max-width:100%}
+input[type=number]{width:104px}input[type=text],textarea{width:100%}
+input[type=checkbox]{min-height:0;width:18px;height:18px;padding:0;accent-color:#ff6a1f;vertical-align:middle;margin-right:8px}
+select{padding-right:8px}
+textarea{resize:vertical}
+.well{position:relative}.well input{width:100%;padding-right:52px}
+.well .u{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--ink2);font-size:12px;pointer-events:none}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.row select{flex:1;min-width:0}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 16px}
+.cgrid input,.cgrid select{width:100%}
+.seg{display:inline-flex;gap:4px;padding:4px;background:var(--carved);box-shadow:var(--carved-s);border-radius:16px}
+.seg button{background:transparent;box-shadow:none;margin:0;min-height:32px;padding:4px 12px;border-radius:12px;color:var(--ink2)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--raised-s),0 2px 0 var(--keyedge)}
+.seg button:active:not(:disabled){box-shadow:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;gap:8px;align-items:center;background:var(--carved);box-shadow:var(--carved-s);border-radius:12px;padding:4px 12px;font-size:12.5px;cursor:pointer;user-select:none;color:var(--ink)}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip.off{opacity:.55;text-decoration:line-through}
+.led::before,.vchip::before,.chip.cl::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c,var(--good));box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--good)) 18%,transparent);margin-right:8px;vertical-align:middle;flex:none}
+.vchip{display:inline-flex;align-items:center;background:var(--carved);box-shadow:var(--carved-s);border-radius:12px;padding:4px 12px;font-weight:600;font-size:12.5px;color:var(--ink);white-space:nowrap}
+.v-Recommended{--c:var(--good)}.v-Passes{--c:var(--info)}.v-Weak{--c:var(--warn)}.v-Excluded{--c:var(--bad)}.v-Lowest{--c:var(--acc)}
+.sumchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.sumbox,#geo,#passcount,#limsum,.note:not(:empty){background:var(--carved);box-shadow:var(--carved-s);border-radius:16px;padding:12px 16px;color:var(--ink2);font-size:13px;margin:8px 0}
+#limsum:empty{display:none}
+.note{font-size:13px}.note:not(:empty)::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--info);box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 18%,transparent);margin-right:8px}
+.big{font-size:20px;font-weight:800;color:var(--ink);letter-spacing:-.4px}
+.big .mute{font-weight:400}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--ink2);font-weight:600;font-size:13px;padding:8px 0}
+.guide{padding-top:12px;margin-top:8px}
+.sub{margin:24px 0 8px;font-size:15px;font-weight:700;color:var(--ink)}
+/* tables */
+.scroll{overflow:auto;max-height:420px;max-width:100%;background:var(--c400);border-radius:14px;padding:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-size:11.5px;font-weight:600;color:var(--ink3);padding:8px 12px;white-space:nowrap}
+td{text-align:left;padding:8px 12px;white-space:nowrap;height:52px}
+tbody tr:nth-child(even) td{background:var(--c500)}
+tr.pick{cursor:pointer;transition:transform .12s ease-out}tr.pick:hover{transform:translateY(-1px)}tr.sel td{background:var(--carved)!important}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.num.idxc{font-size:15px;font-weight:700}
+td.warn{color:var(--bad);font-weight:700}
+#pres td{white-space:normal;vertical-align:top}#pres td.cm{min-width:260px}
+[data-density=compact] td{height:44px}
+[data-density=compact] .scroll{background:transparent;padding:0}
+[data-density=compact] tbody tr:nth-child(even) td{background:transparent}
+/* chart card */
+#chartwrap{position:sticky;top:8px;z-index:5;margin-bottom:20px;padding:16px 20px}
+#charthead{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+#passchip{display:inline-flex;align-items:center;background:var(--carved);box-shadow:var(--carved-s);border-radius:999px;padding:4px 16px;font-weight:600;font-size:13px}
+#passchip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(255,106,31,.18);margin-right:8px}
+#tools{margin-left:auto;display:flex;gap:8px}
+#tools button{padding:4px 12px;min-height:32px}
+#chartrow{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media (min-width:1024px){#chartrow.hasSel{grid-template-columns:minmax(0,1fr) 320px}}
+#chartbox{position:relative;height:42vh;min-height:280px;background:var(--carved);box-shadow:var(--carvedsh);border-radius:16px;overflow:hidden;touch-action:none}
+#chartbox.strip{height:150px;min-height:150px}
+#cv{width:100%;height:100%;display:block;cursor:grab}
+#tip{position:absolute;pointer-events:none;background:var(--surface);box-shadow:var(--raised-s);border-radius:12px;padding:8px 12px;font-size:12px;max-width:260px;display:none;color:var(--ink)}
+#chartbar{display:none;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
+#chartinfo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--ink2)}
+@media (max-width:700px){#chartbar{display:flex}}
+#selcard{background:var(--surface);border-radius:26px;box-shadow:var(--raised-s);padding:16px;animation:slidein .2s ease-out;min-width:0;max-height:max(280px,42vh);overflow:auto}
+#detail table{width:100%}#detail td{height:auto;white-space:normal;padding:4px 8px}#detail tbody tr:nth-child(even) td{background:var(--c500)}
+@media (max-width:700px){#selcard{max-height:34vh}}
+#selcard h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+#selcard h2 button{padding:0 12px;min-height:28px}
+@keyframes slidein{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+/* steps */
+#stepper{display:flex;gap:12px;margin:16px 0 0}
+#stepper button{flex:1;min-width:0;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px 4px;line-height:1.2}
+.n{width:24px;height:24px;border-radius:50%;background:var(--carved);box-shadow:var(--carved-s);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none;color:var(--ink)}
+#stepper button.cur{background:var(--acc);box-shadow:var(--raised-s),0 4px 0 var(--edge),0 8px 16px var(--glow)}
+#stepper button.cur:active{box-shadow:var(--raised-s),0 1px 0 var(--edge)}
+#stepper button.done .n::after{content:"";position:absolute}
+#steps{display:block}
+.step{margin:12px 0;scroll-margin-top:var(--chh,300px)}
+.step .sh{display:flex;align-items:flex-start;gap:8px;padding:12px 16px;border-radius:26px;background:var(--surface)}
+.step:not(.done):not(.open) .sh{background:var(--carved);box-shadow:var(--carved-s)}
+.step.done:not(.open) .sh{box-shadow:var(--raised-s)}
+.step.open .sh{box-shadow:var(--raised),0 4px 0 var(--edge)}
+.shb{flex:1 1 160px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;text-align:left;background:transparent;box-shadow:none;margin:0;padding:4px 0;min-height:36px;min-width:0}
+.shb:hover:not(:disabled),.shb:active:not(:disabled){transform:none;box-shadow:none}
+.step .sh .t{font-weight:700;font-size:15px}
+.step.open .sh .t::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(255,106,31,.18);margin-right:8px}
+.step .sh .sm{flex-basis:100%;color:var(--ink2);font-size:12.5px;font-weight:400}
+.step.open .sh .sm{display:none}
+.step .sh .tk{visibility:hidden;font-size:12.5px;font-weight:600;color:var(--ink2);padding-top:12px;white-space:nowrap}
+.step.done .sh .tk{visibility:visible}
+.rs{background:transparent;box-shadow:none;color:var(--ink2);margin:4px 0 0;padding:4px 12px;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.rs:active:not(:disabled){box-shadow:none}
+.step .sb{padding:20px 4px 4px;min-width:0}
+.step .sb[hidden]{display:none}
+@media (min-width:1024px){
+ #stepper{display:none}
+ #steps{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 28px;align-items:start}
+ .step{display:contents}
+ .step:nth-child(1) .sh{grid-row:1}.step:nth-child(2) .sh{grid-row:2}.step:nth-child(3) .sh{grid-row:3}.step:nth-child(4) .sh{grid-row:4}.step:nth-child(5) .sh{grid-row:5}
+ .step .sh{grid-column:1;margin:0 0 16px}
+ .step .sb{grid-column:2;grid-row:1/span 6;background:var(--surface);border-radius:26px;box-shadow:var(--raised);padding:24px;align-self:start}
+ .step .sh .sm{display:block}.step.open .sh .sm{display:none}
+}
+@media (max-width:700px){
+ body{padding-bottom:96px}
+ header{padding:16px 16px 4px}header h1{font-size:26px}
+ .wrap{padding:8px 16px 28px}
+ #stepper{position:fixed;left:0;right:0;bottom:0;z-index:9;margin:0;padding:12px 16px 16px;background:var(--surface);box-shadow:0 -8px 20px rgba(31,39,51,.12);gap:8px}
+ #stepper button{flex-direction:column;gap:4px;font-size:10.5px;padding:8px 0}
+ #chartwrap{padding:12px;top:4px;border-radius:20px}
+ .card{padding:16px}
+}
+.drawer{position:fixed;top:12px;right:12px;bottom:12px;width:min(560px,calc(100% - 24px));background:var(--surface);border-radius:30px;z-index:12;overflow:auto;padding:24px;box-shadow:var(--raised);animation:slidein .2s ease-out}
+.drawer[hidden]{display:none}
+.eqs details{margin:12px 0;padding:0}.eqs summary{font-size:14px;color:var(--ink);font-weight:700;padding:8px 0}
+.eq{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.55;margin:4px 0;overflow-wrap:anywhere;color:var(--ink2)}
+#ov{position:fixed;inset:0;background:rgba(15,20,28,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+#ov .box{background:var(--surface);border-radius:26px;box-shadow:var(--raised);padding:24px;max-width:min(900px,100%);max-height:90vh;overflow:auto;width:100%}
+#ov textarea{height:220px}
+#ov img{max-width:100%;border-radius:16px}
+.btn{display:inline-block;border-radius:12px;padding:8px 16px;text-decoration:none;color:var(--ink);background:var(--surface);box-shadow:var(--raised-s),0 4px 0 var(--keyedge);font-weight:600;margin-bottom:4px}
+.idx{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 16px;line-height:1.3;min-height:0}
+.idx b{display:block;color:var(--ink);font-weight:800}
+.idx.off{opacity:.5;cursor:not-allowed}
+.lim{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.lim select.p{flex:1 1 160px;min-width:0}
+.cgrid .mute{margin:0}
+#custom{background:var(--c400);border-radius:16px;padding:16px;margin-top:12px}
+details.about{margin-top:20px}
+.disp{margin-top:12px}.disp .row{margin:8px 0}
+.hide{display:none!important}
 </style>
 </head>
 <body>
-<style>
-header{padding:14px 16px 6px}
-header h1{margin:0;font-size:20px}
-header p{margin:2px 0 0;color:var(--mute);font-size:13px}
-.wrap{display:grid;grid-template-columns:1fr;gap:12px;padding:8px 12px 24px;max-width:1500px;margin:0 auto}
-@media (min-width:980px){.wrap{grid-template-columns:minmax(0,1fr) 370px}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
-.card h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
-#chartbox{position:relative;height:62vh;min-height:360px;background:var(--chart);border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:none}
-#cv{width:100%;height:100%;display:block;cursor:grab}
-#tools{position:absolute;right:8px;top:8px;display:flex;gap:4px}
-#tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;max-width:260px;display:none;box-shadow:0 2px 8px #0003}
-button,select,input{font:inherit;color:var(--ink)}
-button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer;min-height:30px}
-button:hover{border-color:var(--acc)}
-button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-select,input[type=number]{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 6px;min-height:30px;max-width:100%}
-input[type=number]{width:84px}
-label{display:block;font-size:12px;color:var(--mute);margin:8px 0 3px}
-.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}
-.row select{flex:1;min-width:0}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:12px;cursor:pointer;user-select:none}
-.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.chip.off{opacity:.4}
-.mute{color:var(--mute);font-size:12px}
-table{border-collapse:collapse;width:100%;font-size:12.5px}
-th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
-tr.pick{cursor:pointer}
-tr.pick:hover,tr.sel{background:var(--grid)}
-.below{display:grid;gap:12px;grid-template-columns:1fr;margin-top:12px}
-@media (min-width:760px){.below{grid-template-columns:1fr 1fr}}
-.scroll{overflow:auto;max-height:420px}
-#ov{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
-#ov .box{background:var(--panel);border-radius:10px;padding:14px;max-width:min(900px,100%);max-height:90vh;overflow:auto;width:100%}
-#ov textarea{width:100%;height:220px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
-#ov img{max-width:100%}
-details summary{cursor:pointer;color:var(--mute);font-size:12px}
-.guide{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
-a{color:var(--acc)}
-.idx{display:block;width:100%;text-align:left;margin:3px 0;padding:6px 8px;line-height:1.3;min-height:0}
-.idx b{display:block;color:var(--acc);font-weight:600}
-.idx.off{opacity:.5;cursor:not-allowed}
-.eq{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.55;margin:4px 0;overflow-wrap:anywhere}
-.eqs details{border-top:1px solid var(--line);padding:6px 0}
-.eqs summary{font-size:13px;color:var(--ink);font-weight:600}
-input[type=text],textarea{width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
-textarea{resize:vertical}
-.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px}
-.cgrid input,.cgrid select{width:100%}
-.badge{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600;color:#fff;white-space:nowrap}
-.b-Recommended{background:#2a8a4a}.b-Alternative{background:#b7791f}.b-Weak{background:#7a7f87}.b-Excluded{background:#b23a3a}
-#pres td{white-space:normal;vertical-align:top}
-#pres td.cm{min-width:260px}
-.sumbox{border-left:3px solid var(--acc);padding:6px 10px;margin:8px 0;background:var(--grid);border-radius:4px;font-size:13px}
-
-/* ---- v4 layout: five steps ---- */
-.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-#hint{margin:6px 0 0;color:var(--mute);font-size:12.5px}
-#stepper{display:flex;gap:6px;margin:8px 0 0}
-#stepper button{flex:1;min-width:0;display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 4px;line-height:1.2;font-size:13px}
-.n{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none}
-#stepper button.cur{border-color:var(--acc);background:var(--grid)}
-#stepper button.done .n,.step.done .sh .n{background:#2a8a4a;color:#fff;border-color:#2a8a4a}
-@media (max-width:520px){#stepper button{flex-direction:column;gap:2px;font-size:10.5px;padding:4px 1px}header{padding:10px 10px 4px}}
-.wrap{display:block;max-width:1100px;margin:0 auto;padding:6px 12px 28px}
-#chartwrap{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 2px}
-#chartbox{height:42vh;min-height:280px}
-#chartbox.strip{height:150px;min-height:150px}
-#chartbar{display:none;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;font-size:12px;cursor:pointer}
-#chartinfo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--mute)}
-@media (max-width:700px){#chartbar{display:flex}}
-#selcard{margin:8px 0}
-#selcard h2{display:flex;justify-content:space-between;align-items:center}
-.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:8px 0;scroll-margin-top:var(--chh,300px)}
-.step.open{border-color:var(--acc)}
-.step .sh{display:flex;width:100%;gap:8px;align-items:center;text-align:left;border:0;background:none;padding:8px 12px;min-height:44px;cursor:pointer;border-radius:10px}
-.step .sh .t{font-weight:600;white-space:nowrap}
-.step .sh .sm{color:var(--mute);font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.step.open .sh .sm{display:none}
-.step .sh .tk{color:#2a8a4a;font-weight:700;visibility:hidden}
-.step.done .sh .tk{visibility:visible}
-.step .sb{padding:0 12px 12px;min-width:0}
-.step .sb[hidden]{display:none}
-.next{margin-top:12px;background:var(--acc);color:#fff;border-color:var(--acc)}
-.sub{margin:12px 0 4px;font-size:12.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:8;overflow:auto;padding:12px;box-shadow:-4px 0 16px #0003}
-.drawer[hidden]{display:none}
-.btn{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:5px 9px;text-decoration:none;color:var(--ink);background:var(--panel)}
-.btn:hover{border-color:var(--acc)}
-td.warn{color:#b23a3a;font-weight:600}
-.b-Passes{background:#4a6fa5}
-.scroll{max-width:100%}
-.lim{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}
-.lim select.p{flex:1 1 150px;min-width:0}
-.lim select.d{flex:0 0 auto}
-.note{color:#b7791f;font-size:12px;min-height:0}
-details.card.about{margin-top:12px}
-</style>
 
 <header>
-<div class="hrow"><div><h1>Ashby Chart Explorer</h1></div><button id="refbtn" aria-haspopup="dialog">Reference</button></div>
+<div class="hrow"><div><h1>Ashby Chart Explorer</h1></div><div class="hbtns"><button id="startover" type="button">Start over</button><button id="refbtn" aria-haspopup="dialog">Reference</button></div></div>
 <nav id="stepper" aria-label="Steps">
  <button data-s="1"><span class="n">1</span><span class="t">Part</span></button>
  <button data-s="2"><span class="n">2</span><span class="t">Chart</span></button>
@@ -124,40 +190,47 @@ details.card.about{margin-top:12px}
  <button data-s="5"><span class="n">5</span><span class="t">Export</span></button>
 </nav>
 <p id="hint"></p>
+<details class="disp" id="disp"><summary>Display</summary>
+ <div class="row"><span class="mute">Theme</span><span class="seg" data-ui="theme"><button data-v="system">System</button><button data-v="light">Light</button><button data-v="graphite">Graphite</button></span></div>
+ <div class="row"><span class="mute">Density</span><span class="seg" data-ui="density"><button data-v="comfortable">Comfortable</button><button data-v="compact">Compact</button></span></div>
+ <div class="row"><span class="mute">Motion</span><span class="seg" data-ui="motion"><button data-v="normal">Normal</button><button data-v="reduced">Reduced</button></span></div>
+</details>
 </header>
 
 <div class="wrap">
- <div id="chartwrap">
+ <div id="chartwrap" class="card">
+  <div id="charthead"><span id="passchip" role="status"></span><div id="tools"><button id="zi" title="Zoom in">+</button><button id="zo" title="Zoom out">−</button><button id="zr" title="Reset view">Reset</button></div></div>
   <div id="chartbar"><span id="chartinfo"></span><button id="chartexp" type="button">Expand chart</button></div>
-  <div id="chartbox">
-   <canvas id="cv" aria-label="Ashby chart" role="img"></canvas>
-   <div id="tools"><button id="zi" title="Zoom in">+</button><button id="zo" title="Zoom out">−</button><button id="zr" title="Reset view">Reset</button></div>
-   <div id="tip"></div>
+  <div id="chartrow">
+   <div id="chartbox">
+    <canvas id="cv" aria-label="Ashby chart" role="img"></canvas>
+    <div id="tip"></div>
+   </div>
+   <section id="selcard" style="display:none"><h2><span>Selected material</span><button id="selx" aria-label="Close selected material">✕</button></h2><div id="detail"></div></section>
   </div>
-  <div class="mute" id="status" style="margin:6px 2px 0" aria-live="polite"></div>
-  <div class="mute" id="foot" style="margin:0 2px 2px"></div>
+  <div class="mute" id="status" style="margin:12px 4px 0" aria-live="polite"></div>
+  <div class="mute" id="foot" style="margin:0 4px"></div>
  </div>
- <section class="card" id="selcard" style="display:none"><h2><span>Selected material</span><button id="selx" aria-label="Close selected material">✕</button></h2><div id="detail"></div></section>
  <div id="steps">
 <section class="step" id="st1" data-s="1">
- <button class="sh" data-s="1" aria-expanded="false"><span class="n">1</span><span class="t">The part</span><span class="sm" id="sm1"></span><span class="tk" aria-hidden="true">✓</span></button>
+ <div class="sh"><button class="shb" data-s="1" aria-expanded="false"><span class="n">1</span><span class="t">The part</span><span class="sm" id="sm1"></span></button><span class="tk led" aria-hidden="true">Done</span><button class="rs" data-r="1" type="button" aria-label="Reset step 1: The part">Reset</button></div>
  <div class="sb" hidden>
 <div class="mute">Enter the size of the part to get the density limit that a mass target needs. Skip this step if you already know your limits.</div>
 <div class="cgrid">
- <div><label for="gx_mass">Part mass (g)</label><input id="gx_mass" type="number" step="any" min="0"></div>
- <div><label for="gx_min">Minimum mass (g), if a range</label><input id="gx_min" type="number" step="any" min="0"></div>
- <div><label for="gx_area">Load-bearing footprint (cm²)</label><input id="gx_area" type="number" step="any" min="0"></div>
- <div><label for="gx_t">Max thickness (mm)</label><input id="gx_t" type="number" step="any" min="0"></div>
- <div><label for="c_rmin">Min density (Mg/m³)</label><input id="c_rmin" type="number" step="any" min="0"></div>
+ <div><label for="gx_mass">Part mass (g)</label><div class="well"><input id="gx_mass" type="number" step="any" min="0"><span class="u">g</span></div></div>
+ <div><label for="gx_min">Minimum mass (g), if a range</label><div class="well"><input id="gx_min" type="number" step="any" min="0"><span class="u">g</span></div></div>
+ <div><label for="gx_area">Load-bearing footprint (cm²)</label><div class="well"><input id="gx_area" type="number" step="any" min="0"><span class="u">cm²</span></div></div>
+ <div><label for="gx_t">Max thickness (mm)</label><div class="well"><input id="gx_t" type="number" step="any" min="0"><span class="u">mm</span></div></div>
+ <div><label for="c_rmin">Min density (Mg/m³)</label><div class="well"><input id="c_rmin" type="number" step="any" min="0"><span class="u">Mg/m³</span></div></div>
 </div>
 <div id="geo" class="sumbox"></div>
-<div class="row"><button id="geouse">Use as density limit</button></div>
+<div class="row"><button id="geouse" class="acc">Use as density limit</button></div>
 <div class="mute">Assumes a flat plate of this footprint; for other shapes enter the density limit directly in the Min density box.</div>
 <button class="next" data-n="2">Next: choose a chart</button>
  </div>
 </section>
 <section class="step" id="st2" data-s="2">
- <button class="sh" data-s="2" aria-expanded="false"><span class="n">2</span><span class="t">The chart</span><span class="sm" id="sm2"></span><span class="tk" aria-hidden="true">✓</span></button>
+ <div class="sh"><button class="shb" data-s="2" aria-expanded="false"><span class="n">2</span><span class="t">The chart</span><span class="sm" id="sm2"></span></button><span class="tk led" aria-hidden="true">Done</span><button class="rs" data-r="2" type="button" aria-label="Reset step 2: The chart">Reset</button></div>
  <div class="sb" hidden>
 <label for="preset">Ashby chart (Y – X)</label>
 <select id="preset" style="width:100%"></select>
@@ -175,7 +248,7 @@ details.card.about{margin-top:12px}
  </div>
 </section>
 <section class="step" id="st3" data-s="3">
- <button class="sh" data-s="3" aria-expanded="false"><span class="n">3</span><span class="t">Limits</span><span class="sm" id="sm3"></span><span class="tk" aria-hidden="true">✓</span></button>
+ <div class="sh"><button class="shb" data-s="3" aria-expanded="false"><span class="n">3</span><span class="t">Limits</span><span class="sm" id="sm3"></span></button><span class="tk led" aria-hidden="true">Done</span><button class="rs" data-r="3" type="button" aria-label="Reset step 3: Limits">Reset</button></div>
  <div class="sb" hidden>
 <div class="mute">Index M = Y / X<sup>m</sup>. Materials that cannot meet an active line or limit are dimmed. A limit stays attached to the property you choose, whatever the axes show.</div>
 <div class="guide">
@@ -187,11 +260,11 @@ details.card.about{margin-top:12px}
 <div class="guide">
  <div class="lim"><label style="margin:0;white-space:nowrap"><input type="checkbox" id="g2on"> Y limit</label>
   <select id="g2p" class="p" aria-label="Property for the Y limit"></select>
-  <select id="g2d" class="d" aria-label="Direction"><option value="min">≥</option><option value="max">≤</option></select><input type="number" id="g2v" step="any" aria-label="Y limit value"></div>
+  <select id="g2d" class="hide" aria-label="Direction"><option value="min">≥</option><option value="max">≤</option></select><span class="seg" id="g2seg" role="group" aria-label="Direction"><button type="button" data-v="min" aria-label="at least">≥</button><button type="button" data-v="max" aria-label="at most">≤</button></span><input type="number" id="g2v" step="any" aria-label="Y limit value"></div>
  <div class="note" id="g2n"></div>
  <div class="lim"><label style="margin:0;white-space:nowrap"><input type="checkbox" id="g3on"> X limit</label>
   <select id="g3p" class="p" aria-label="Property for the X limit"></select>
-  <select id="g3d" class="d" aria-label="Direction"><option value="min">≥</option><option value="max">≤</option></select><input type="number" id="g3v" step="any" aria-label="X limit value"></div>
+  <select id="g3d" class="hide" aria-label="Direction"><option value="min">≥</option><option value="max">≤</option></select><span class="seg" id="g3seg" role="group" aria-label="Direction"><button type="button" data-v="min" aria-label="at least">≥</button><button type="button" data-v="max" aria-label="at most">≤</button></span><input type="number" id="g3v" step="any" aria-label="X limit value"></div>
  <div class="note" id="g3n"></div>
 </div>
 <label for="rule">Range rule</label>
@@ -202,12 +275,12 @@ details.card.about{margin-top:12px}
  </div>
 </section>
 <section class="step" id="st4" data-s="4">
- <button class="sh" data-s="4" aria-expanded="false"><span class="n">4</span><span class="t">Rank materials</span><span class="sm" id="sm4"></span><span class="tk" aria-hidden="true">✓</span></button>
+ <div class="sh"><button class="shb" data-s="4" aria-expanded="false"><span class="n">4</span><span class="t">Rank materials</span><span class="sm" id="sm4"></span></button><span class="tk led" aria-hidden="true">Done</span><button class="rs" data-r="4" type="button" aria-label="Reset step 4: Rank materials">Reset</button></div>
  <div class="sb" hidden>
 <div class="mute">Choose a standard function, or pick Custom and enter your own function, objective and limits. The table combines the materials traditionally used for that function with the chart index computed from this page's data, and says why each material was kept or left out.</div>
 <label for="pfunc">Function and constraint</label>
 <select id="pfunc" style="width:100%"></select>
-<div id="custom" style="display:none;border-left:3px solid var(--acc);padding-left:10px;margin-top:8px">
+<div id="custom" style="display:none">
  <div class="mute">Define your own function. The table ranks materials on the index you build here and applies your limits. Tip: for a stiff, light beam set E exponent 0.5, ρ exponent −1 and choose Maximise.</div>
  <label for="cu_name">Function and constraint, in your words</label>
  <input id="cu_name" type="text" placeholder="e.g. Light, stiff drone arm">
@@ -258,16 +331,16 @@ details.card.about{margin-top:12px}
 </div>
 <div class="mute" id="pstat" aria-live="polite"></div>
 <div class="sub">Ranking</div>
-<div class="row"><span class="mute">Order</span><button id="sorthi">Highest first</button><button id="sortlo">Lowest first</button></div>
+<div class="row"><span class="mute">Order</span><span class="seg"><button id="sorthi">Highest first</button><button id="sortlo">Lowest first</button></span></div>
 <div class="mute" id="rankhead"></div><div class="scroll" id="rank"></div><div class="row"><button id="rankall">Show all</button></div>
 <div class="sub">Material table</div>
 <div id="psum"></div>
-<div class="scroll" style="max-height:640px;overflow-x:auto"><div id="pres"></div></div>
+<div class="scroll" style="max-height:640px"><div id="pres"></div></div>
 <button class="next" data-n="5">Next: export</button>
  </div>
 </section>
 <section class="step" id="st5" data-s="5">
- <button class="sh" data-s="5" aria-expanded="false"><span class="n">5</span><span class="t">Export</span><span class="sm" id="sm5"></span><span class="tk" aria-hidden="true">✓</span></button>
+ <div class="sh"><button class="shb" data-s="5" aria-expanded="false"><span class="n">5</span><span class="t">Export</span><span class="sm" id="sm5"></span></button><span class="tk led" aria-hidden="true">Done</span><button class="rs" data-r="5" type="button" aria-label="Reset step 5: Export">Reset</button></div>
  <div class="sb" hidden>
 <div class="row"><button id="cl">Copy list</button><button id="cc">Copy CSV</button><button id="ci">Chart image</button><button id="ct">Data table</button></div>
 <div class="mute">Downloads are blocked on some hosted pages, so text goes to the clipboard (or a box to copy from) and the image opens in a tab or can be saved from the box.</div>
@@ -519,32 +592,31 @@ function fit(){let a=1e9,b=-1e9,c=1e9,d=-1e9,n=0;for(const m of D)if(vis(m)){n++
 const fmt=x=>{if(x===0)return"0";const a=Math.abs(x);if(a>=1e5||a<1e-3){const e=Math.floor(Math.log10(a));const mm=+(x/10**e).toPrecision(2);return(mm===1?"":mm+"×")+"10"+sup(e)}return String(+x.toPrecision(3))};
 const tick=d=>d>=-3&&d<=4?String(10**d):"10"+sup(d);
 
-const cv=$("cv"),ctx=cv.getContext("2d");let W=0,H=0,dpr=1;const M={l:62,r:12,t:12,b:46};let hits=[];
+let FADE=1;const cv=$("cv"),ctx=cv.getContext("2d");let W=0,H=0,dpr=1;const M={l:62,r:12,t:12,b:46};let hits=[];
 function resize(){dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;draw()}
 new ResizeObserver(resize).observe($("chartbox"));
 const sx=l=>M.l+(l-S.v.x0)/(S.v.x1-S.v.x0)*(W-M.l-M.r),sy=l=>H-M.b-(l-S.v.y0)/(S.v.y1-S.v.y0)*(H-M.t-M.b);
 const ix=p=>S.v.x0+(p-M.l)/(W-M.l-M.r)*(S.v.x1-S.v.x0),iy=p=>S.v.y0+(H-M.b-p)/(H-M.t-M.b)*(S.v.y1-S.v.y0);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function draw(){if(!W)return;ctx.setTransform(dpr,0,0,dpr,0,0);const ink=css("--ink"),mute=css("--mute"),grid=css("--grid"),acc=css("--acc"),bg=css("--chart"),line=css("--line");
- ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);const v=S.v,pw=W-M.l-M.r,ph=H-M.t-M.b;
+ ctx.clearRect(0,0,W,H);const v=S.v,pw=W-M.l-M.r,ph=H-M.t-M.b;
  ctx.font="11px system-ui,sans-serif";ctx.textBaseline="middle";
  const grids=(lo,hi,pxPer,vert)=>{for(let d=Math.floor(lo);d<=Math.ceil(hi);d++){for(const k of(pxPer>140?[1,2,3,4,5,6,7,8,9]:[1])){const l=d+Math.log10(k);if(l<lo||l>hi)continue;ctx.strokeStyle=k===1?line:grid;ctx.lineWidth=k===1?1:.6;ctx.beginPath();
    if(vert){const x=sx(l);ctx.moveTo(x,M.t);ctx.lineTo(x,H-M.b)}else{const y=sy(l);ctx.moveTo(M.l,y);ctx.lineTo(W-M.r,y)}ctx.stroke();
    if(k===1){ctx.fillStyle=mute;if(vert){ctx.textAlign="center";ctx.fillText(tick(d),sx(l),H-M.b+12)}else{ctx.textAlign="right";ctx.fillText(tick(d),M.l-6,sy(l))}}}}};
  grids(v.x0,v.x1,pw/(v.x1-v.x0),true);grids(v.y0,v.y1,ph/(v.y1-v.y0),false);
- ctx.strokeStyle=mute;ctx.strokeRect(M.l,M.t,pw,ph);
- ctx.fillStyle=ink;ctx.font="12px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(axName("x"),M.l+pw/2,H-12);
+ ctx.fillStyle=mute;ctx.font="12.5px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(axName("x"),M.l+pw/2,H-12);
  ctx.save();ctx.translate(14,M.t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(axName("y"),0,0);ctx.restore();
  ctx.save();ctx.beginPath();ctx.rect(M.l,M.t,pw,ph);ctx.clip();
- ctx.lineWidth=2;ctx.strokeStyle=acc;ctx.fillStyle=acc;ctx.font="11px system-ui,sans-serif";
- if(S.g1.on&&S.g1.c>0){const lc=Math.log10(S.g1.c),k=S.g1.m;ctx.setLineDash([8,5]);ctx.beginPath();ctx.moveTo(sx(v.x0),sy(k*v.x0+lc));ctx.lineTo(sx(v.x1),sy(k*v.x1+lc));ctx.stroke();ctx.setLineDash([]);ctx.textAlign="left";ctx.fillText("M = Y/X"+(k===1?"":sup(k))+" = "+fmt(S.g1.c),M.l+8,M.t+14)}
+ ctx.lineWidth=1.5;ctx.strokeStyle=acc;ctx.fillStyle=ink;const chipT=(t,x,y,right)=>{ctx.font="11.5px system-ui,sans-serif";const w=ctx.measureText(t).width+16,x0=right?x-w:x;ctx.fillStyle=css("--wash");ctx.beginPath();ctx.roundRect(x0,y-10,w,20,10);ctx.fill();ctx.fillStyle=ink;ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(t,x0+8,y)};ctx.font="11px system-ui,sans-serif";
+ if(S.g1.on&&S.g1.c>0){const lc=Math.log10(S.g1.c),k=S.g1.m;ctx.setLineDash([8,5]);ctx.beginPath();ctx.moveTo(sx(v.x0),sy(k*v.x0+lc));ctx.lineTo(sx(v.x1),sy(k*v.x1+lc));ctx.stroke();ctx.setLineDash([]);chipT("M = Y/X"+(k===1?"":sup(k))+" = "+fmt(S.g1.c),M.l+8,M.t+14)}
  for(const L of[S.g2,S.g3]){if(!(L.on&&L.v>0))continue;const ax=limAxis(L);if(!ax)continue;const lv=Math.log10(L.v),txt=limText(L);ctx.setLineDash([8,5]);ctx.beginPath();
-  if(ax==="y"){const y=sy(lv);ctx.moveTo(M.l,y);ctx.lineTo(W-M.r,y);ctx.stroke();ctx.setLineDash([]);ctx.textAlign="left";ctx.fillText(txt,M.l+8,y-8)}
-  else{const x=sx(lv);ctx.moveTo(x,M.t);ctx.lineTo(x,H-M.b);ctx.stroke();ctx.setLineDash([]);ctx.textAlign="left";ctx.fillText(txt,x+5,M.t+28)}}
+  if(ax==="y"){const y=sy(lv);ctx.moveTo(M.l,y);ctx.lineTo(W-M.r,y);ctx.stroke();ctx.setLineDash([]);chipT(txt,W-M.r-8,y-14,true)}
+  else{const x=sx(lv);ctx.moveTo(x,M.t);ctx.lineTo(x,H-M.b);ctx.stroke();ctx.setLineDash([]);chipT(txt,x+6,M.t+34,false)}}
  const list=D.filter(vis);hits=[];
  const g=list.map(m=>{const x0=sx(m.X[0]),x1=sx(m.X[1]),y0=sy(m.Y[1]),y1=sy(m.Y[0]);return{m,cx:(x0+x1)/2,cy:(y0+y1)/2,rx:Math.max(3,(x1-x0)/2),ry:Math.max(3,(y1-y0)/2),ok:pass(m)}});
  g.sort((a,b)=>b.rx*b.ry-a.rx*a.ry);
- for(const e of g){const col=CC[e.m.c];const inS=!S.short.size||S.short.has(e.m.n);e.show=e.ok&&inS;ctx.globalAlpha=e.show?1:(e.ok?.22:.14);ctx.beginPath();ctx.ellipse(e.cx,e.cy,e.rx,e.ry,0,0,7);ctx.fillStyle=col+"47";ctx.fill();
+ for(const e of g){const col=CC[e.m.c];const inS=!S.short.size||S.short.has(e.m.n);e.show=e.ok&&inS;ctx.globalAlpha=(e.show?1:(e.ok?.22:.14))*FADE;ctx.beginPath();ctx.ellipse(e.cx,e.cy,e.rx,e.ry,0,0,7);ctx.fillStyle=col+"47";ctx.fill();
   ctx.lineWidth=S.sel===e.m.n?3:1.6;ctx.strokeStyle=S.sel===e.m.n?ink:col;ctx.setLineDash(e.m.est?[4,3]:[]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;hits.push(e)}
  const placed=[];ctx.textAlign="center";ctx.font="11px system-ui,sans-serif";
  for(const e of g){if(!e.show)continue;const w=ctx.measureText(e.m.n).width;if(w+6>e.rx*2||e.ry<7)continue;const r=[e.cx-w/2,e.cy-6,e.cx+w/2,e.cy+6];
@@ -579,12 +651,12 @@ function effSort(){return S.sortDir||(autoGoal()==="min"?"lo":"hi")}
 let RK=[];
 function renderRank(){RK=ranked();const dirT=effSort()==="lo"?"lowest first":"highest first";$("rankhead").textContent=(S.y==="i"?"Ranked by design index "+S.idxName+" at each range's centre, "+dirT+". ":"M = Y / X"+(S.g1.m===1?"":sup(S.g1.m))+" at each range's centre, "+dirT+". ")+RK.length+" materials pass."+(autoGoal()==="min"&&!S.sortDir?" Default order follows the goal: minimise, so lowest is best.":"");
  $("sorthi").classList.toggle("on",effSort()==="hi");$("sortlo").classList.toggle("on",effSort()==="lo");
- const rows=(S.all?RK:RK.slice(0,10));$("rank").innerHTML="<table><tr><th>#</th><th>Material</th><th>"+(S.y==="i"?"Index":"M")+"</th></tr>"+rows.map((r,i)=>"<tr class='pick"+(S.sel===r.m.n?" sel":"")+"' data-n=\""+r.m.n+"\"><td>"+(i+1)+"</td><td><i style='display:inline-block;width:9px;height:9px;border-radius:50%;background:"+CC[r.m.c]+";margin-right:5px'></i>"+r.m.n+"</td><td>"+fmt(10**r.s)+"</td></tr>").join("")+"</table>";
+ const rows=(S.all?RK:RK.slice(0,10));const bestS=RK.length?(autoGoal()==="min"?Math.min(...RK.map(r=>r.s)):Math.max(...RK.map(r=>r.s))):0;$("rank").innerHTML="<table><tr><th>#</th><th>Material</th><th class=num>"+(S.y==="i"?"Index":"M")+"</th></tr>"+rows.map((r,i)=>"<tr class='pick"+(S.sel===r.m.n?" sel":"")+"' data-n=\""+r.m.n+"\"><td>"+(i+1)+(r.s===bestS?" <span class='vchip v-Lowest'>"+(autoGoal()==="min"?"Lowest cost":"Best")+"</span>":"")+"</td><td><i style='display:inline-block;width:9px;height:9px;border-radius:50%;background:"+CC[r.m.c]+";margin-right:5px'></i>"+r.m.n+"</td><td class='num idxc'>"+fmt(10**r.s)+"</td></tr>").join("")+"</table>";
  $("rankall").textContent=S.all?"Show top 10":"Show all";$("rankall").style.display=RK.length>10?"":"none";
  $("rank").querySelectorAll("tr.pick").forEach(tr=>tr.onclick=()=>select(tr.dataset.n))}
 $("rankall").onclick=()=>{S.all=!S.all;renderRank()};
 $("sorthi").onclick=()=>{S.sortDir="hi";renderRank();save()};$("sortlo").onclick=()=>{S.sortDir="lo";renderRank();save()};
-function select(n){S.sel=n;draw();renderRank();const m=D.find(d=>d.n===n);if(!m){$("selcard").style.display="none";return}$("selcard").style.display="";
+function select(n){S.sel=n;draw();renderRank();const m=D.find(d=>d.n===n);if(!m){$("selcard").style.display="none";$("chartrow").classList.remove("hasSel");return}$("selcard").style.display="";$("chartrow").classList.add("hasSel");
  $("detail").innerHTML="<div style='font-size:16px;font-weight:600'>"+m.n+"</div><div class=mute>"+CLS.find(c=>c[0]===m.c)[1]+"</div><table style='margin-top:6px'>"+P.map((p,i)=>"<tr><td>"+PL(p).replace(/ \(.*\)$/,"")+"</td><td>"+rv(m,i)+" <span class=mute>"+p[2]+(est(m,i)&&m.v[i]?" (est.)":"")+(i===2?" ("+STR[m.c]+")":"")+"</span></td></tr>").join("")+"</table><div class=row><button id='exb'>Exclude from chart</button></div>";
  $("exb").onclick=()=>{S.excl.add(m.n);S.sel=null;update();select(null)}}
 
@@ -598,11 +670,11 @@ $("xsel").onchange=()=>{S.x=$("xsel").value;S.preset=-1;$("preset").value=-1;cus
 $("ysel").onchange=()=>{S.y=$("ysel").value;S.preset=-1;$("preset").value=-1;custUI("y");S.g1.c=null;syncGuides();refit()};
 $("preset").onchange=()=>{const i=+$("preset").value;S.preset=i;if(i<0)return;const p=PRE[i];S.y=p[1];S.x=p[2];$("ysel").value=S.y;$("xsel").value=S.x;custUI("x");custUI("y");S.g1.m=p[3][0][0];S.g1.c=null;compute();if(S.g1.on)S.g1.c=autoC();syncGuides();refit()};
 function autoC(){const a=D.filter(vis).map(m=>(m.Y[0]+m.Y[1])/2-S.g1.m*(m.X[0]+m.X[1])/2).sort((p,q)=>p-q);return a.length?10**a[Math.floor(a.length/2)]:1}
-function syncGuides(){$("g1on").checked=S.g1.on;$("gm").value=S.g1.m;$("gc").value=S.g1.c?+S.g1.c.toPrecision(3):"";$("g2on").checked=S.g2.on;$("g3on").checked=S.g3.on;$("g2d").value=S.g2.d;$("g3d").value=S.g3.d;
+function syncGuides(){$("g1on").checked=S.g1.on;$("gm").value=S.g1.m;$("gc").value=S.g1.c?+S.g1.c.toPrecision(3):"";$("g2on").checked=S.g2.on;$("g3on").checked=S.g3.on;$("g2d").value=S.g2.d;$("g3d").value=S.g3.d;segSync();
  if(!S.g2.on)S.g2.k=axisKey("y");if(!S.g3.on)S.g3.k=axisKey("x");$("g2p").value=S.g2.k;$("g3p").value=S.g3.k;
  if(document.activeElement!==$("g2v"))$("g2v").value=S.g2.v||"";if(document.activeElement!==$("g3v"))$("g3v").value=S.g3.v||"";
  for(const[L,n]of[[S.g2,"g2n"],[S.g3,"g3n"]])$(n).textContent=(L.on&&L.v>0&&!limAxis(L))?limName(L.k)+" is not on these axes: the limit still dims materials and counts them, but no line is drawn.":"";
- const p=S.preset>=0?PRE[S.preset]:null,sl=p?p[3]:[[-1,""],[.5,""],[1,""],[2,""],[3,""]];$("slopeBtns").innerHTML="<span class=mute>Slopes:</span>"+sl.map(s=>"<button data-s='"+s[0]+"' class='"+(S.g1.m===s[0]?"on":"")+"'>"+s[0]+(s[1]?" · "+s[1]:"")+"</button>").join("");
+ const p=S.preset>=0?PRE[S.preset]:null,ORD=!!(p&&/^(15|18) /.test(p[0])),sl=p?p[3]:[[-1,""],[.5,""],[1,""],[2,""],[3,""]];$("slopeBtns").innerHTML="<span class=mute>Slopes:</span>"+sl.map((s,i)=>"<button data-s='"+s[0]+"' title='slope "+s[0]+"' class='"+(S.g1.m===s[0]?"on":"")+"'>"+(ORD?i+1:s[0])+(s[1]?" · "+s[1]:"")+"</button>").join("");
  $("slopeBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.g1.m=+b.dataset.s;S.g1.on=true;if(!S.g1.c)S.g1.c=autoC();syncGuides();update()})}
 $("g1on").onchange=e=>{S.g1.on=e.target.checked;if(S.g1.on&&!S.g1.c){S.g1.c=autoC();syncGuides()}update()};
 $("gm").onchange=e=>{S.g1.m=+e.target.value||0;S.g1.c=S.g1.on?autoC():S.g1.c;syncGuides();update()};
@@ -636,7 +708,7 @@ function chips(){$("chips").innerHTML=CLS.map(c=>"<span class='chip"+(S.on.has(c
  $("chips").querySelectorAll(".chip").forEach(el=>{const f=()=>{const k=el.dataset.c;S.on.has(k)?S.on.delete(k):S.on.add(k);update(true)};el.onclick=f;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}})}
 function status(){const on=D.filter(m=>S.on.has(m.c)&&!S.excl.has(m.n));const nodata=on.filter(m=>!(m.X&&m.Y)),shown=D.filter(vis).length,passN=D.filter(m=>vis(m)&&pass(m)).length;
  $("status").textContent=shown+" of "+D.length+" shown"+((D.length-shown)?", "+(D.length-shown)+" hidden"+(nodata.length?" ("+nodata.length+" with no data on these axes)":""):"")+".";
- $("passcount").textContent=(S.g1.on||S.g2.on||S.g3.on)?passN+" of "+D.length+" pass the guidelines.":"No guideline is active, so every shown material passes.";
+ setChip(passN,S.g1.on||S.g2.on||S.g3.on);$("passcount").textContent=(S.g1.on||S.g2.on||S.g3.on)?passN+" of "+D.length+" pass the guidelines.":"No guideline is active, so every shown material passes.";
  const hid=D.filter(m=>!vis(m));$("hiddenlist").innerHTML=hid.length?hid.map(m=>m.n+" <span class=mute>("+(S.excl.has(m.n)?"excluded":!S.on.has(m.c)?"class off":!(m.X&&m.Y)?"no data":"estimate hidden")+")</span>").join("<br>"):"None.";
  const hasS=D.some(m=>vis(m))&&xs.concat(ys).some(([p])=>p===2);$("foot").textContent=(hasS?"σf: yield for metals and polymers, compressive for ceramics and glasses, tear for elastomers, tensile for composites. ":"")+(D.some(m=>vis(m)&&m.est)?"Dashed edge = includes estimated values.":"");
  $("excl").innerHTML=S.excl.size?"Excluded: "+[...S.excl].map(n=>"<span class=chip data-r=\""+n+"\">"+n+" ✕</span>").join(" "):"";
@@ -770,12 +842,12 @@ function renderPart(R,aiNote){LAST=R;const order=orderOf(R);const cfg=R.cfg;
  const lims=[];CONS.forEach(c=>{if(cfg[c[0]]!=null)lims.push(c[3]+(c[2]==="min"?" ≥ ":" ≤ ")+cfg[c[0]]+" "+c[4])});(cfg.custom?cfg.custom.limits:[]).forEach(l=>lims.push(P[l.p][1]+(l.dir==="min"?" ≥ ":" ≤ ")+l.val+" "+P[l.p][2]));if(cfg.elec!=="any")lims.push("electrical "+cfg.elec);
  const nR=order.filter(x=>x.v==="Recommended").length,nA=order.filter(x=>x.v==="Passes limits").length;
  SUMMARY=(aiNote&&aiNote.summary)||("Ranking "+R.n+" candidates by "+R.name+(cfg.custom||cfg.obj==="mass"?"":" ("+cfg.obj+" objective)")+(lims.length?", with limits: "+lims.join(", "):", with no extra limits")+". "+nR+" recommended, "+nA+" pass the limits without being a usual choice, "+R.bad.length+" excluded."+(R.T.names.length?"":" No usual materials are set, so nothing is marked Recommended.")+(R.T.note?" Tradition: "+R.T.note+".":""));
- $("psum").innerHTML="<div class=sumbox>"+(cfg.name&&aiNote?"<b>"+esc(cfg.name)+".</b> ":"")+esc(SUMMARY)+(aiNote&&aiNote.reasoning?"<br><span class=mute>Why this index: "+esc(aiNote.reasoning)+"</span>":"")+"<br><span class=mute>Index: "+esc(fdesc(cfg))+" ("+esc(R.name)+", higher is better). "+(aiNote&&aiNote.comments?"Comments written by Claude from the computed results.":"Comments generated from the data.")+"</span></div>";
+ $("psum").innerHTML="<div class=sumchips><span class='vchip v-Recommended'>"+nR+" recommended</span><span class='vchip v-Passes'>"+nA+" pass limits</span><span class='vchip v-Weak'>"+order.filter(x=>x.v==="Weak").length+" weak</span><span class='vchip v-Excluded'>"+R.bad.length+" excluded</span></div><div class=sumbox>"+(cfg.name&&aiNote?"<b>"+esc(cfg.name)+".</b> ":"")+esc(SUMMARY)+(aiNote&&aiNote.reasoning?"<br><span class=mute>Why this index: "+esc(aiNote.reasoning)+"</span>":"")+"<br><span class=mute>Index: "+esc(fdesc(cfg))+" ("+esc(R.name)+", higher is better). "+(aiNote&&aiNote.comments?"Comments written by Claude from the computed results.":"Comments generated from the data.")+"</span></div>";
  const G=geo(),tcols=(G.mlo&&G.A)?[G.mlo].concat(G.mhi&&G.mhi!==G.mlo?[G.mhi]:[]):[];
- const tcell=(m,mass)=>{const r=m.v[0];if(!r)return"<td>–</td>";const t=mass/(Math.sqrt(r[0]*r[1])*G.A)*10;const over=G.t&&t>G.t;return"<td"+(over?" class=warn title='Thicker than the maximum thickness'":"")+">"+fmt(t)+(over?" ⚠":"")+"</td>"};
- let html="<div class=scroll style='overflow-x:auto;max-width:100%'><table><tr><th>#</th><th>Material</th><th>Verdict</th><th>Usual</th><th>Index</th>"+KEYP.map(k=>"<th>"+k[1]+"</th>").join("")+tcols.map(g=>"<th>t at "+fmt(g)+" g (mm)</th>").join("")+"<th>Why</th></tr>";
+ const tcell=(m,mass)=>{const r=m.v[0];if(!r)return"<td class='num tcol'>–</td>";const t=mass/(Math.sqrt(r[0]*r[1])*G.A)*10;const over=G.t&&t>G.t;return"<td class='num tcol"+(over?" warn":"")+"'"+(over?" title='Thicker than the maximum thickness'":"")+">"+fmt(t)+(over?" ⚠":"")+"</td>"};
+ let html="<div style='overflow-x:auto;max-width:100%'><table><tr><th>#</th><th>Material</th><th>Verdict</th><th>Usual</th><th class=num>Index</th>"+KEYP.map(k=>"<th class=num>"+k[1]+"</th>").join("")+tcols.map(g=>"<th class='num tcol'>t at "+fmt(g)+" g (mm)</th>").join("")+"<th>Why</th></tr>";
  for(const x of order){const m=x.m;const cm=(aiNote&&aiNote.comments&&aiNote.comments[m.n])||localComment(x,R);
-  html+="<tr><td>"+(x.rank||"–")+"</td><td><i style='display:inline-block;width:9px;height:9px;border-radius:50%;background:"+CC[m.c]+";margin-right:5px'></i>"+esc(m.n)+"</td><td><span class='badge b-"+x.v.split(" ")[0]+"'>"+x.v+"</span></td><td>"+(x.trad?"✓":"")+"</td><td>"+(x.val?fmt(x.val)+" <span class=mute>"+x.pct+"%</span>":"–")+"</td>"+KEYP.map(k=>"<td>"+(m.v[k[0]]?fr(m.v[k[0]]):"–")+"</td>").join("")+tcols.map(g=>tcell(m,g)).join("")+"<td class=cm>"+esc(cm)+"</td></tr>"}
+  html+="<tr><td>"+(x.rank||"–")+"</td><td><i style='display:inline-block;width:9px;height:9px;border-radius:50%;background:"+CC[m.c]+";margin-right:5px'></i>"+esc(m.n)+"</td><td><span class='vchip v-"+x.v.split(" ")[0]+"'>"+x.v+"</span></td><td>"+(x.trad?"✓":"")+"</td><td class='num idxc'>"+(x.val?fmt(x.val)+" <span class=mute>"+x.pct+"%</span>":"–")+"</td>"+KEYP.map(k=>"<td class=num>"+(m.v[k[0]]?fr(m.v[k[0]]):"–")+"</td>").join("")+tcols.map(g=>tcell(m,g)).join("")+"<td class=cm>"+esc(cm)+"</td></tr>"}
  $("pres").innerHTML=html+"</table></div><div class=mute>Usual ✓ = traditionally used for this function. Index % = share of the best candidate's index. Units: ρ Mg/m³, E GPa, σf MPa, Tmax °C, price USD/kg."+(tcols.length?" Thickness t = mass / (ρ at the centre of its range × footprint); ⚠ = thicker than the "+G.t+" mm maximum.":"")+"</div>";
  draw();refreshSteps();save()}
 function plotPart(){if(!LAST){$("pstat").textContent="Build the table first.";return}
@@ -836,10 +908,10 @@ function geo(){const n=id=>{const v=parseFloat($(id).value);return isFinite(v)&&
 function renderGeo(){const g=geo(),box=$("geo");
  if(!g.ok){box.innerHTML="<span class=mute>Enter the mass, footprint and maximum thickness to see the density limit.</span>";$("geouse").disabled=true;return}
  const r=+g.rho.toPrecision(4);$("geouse").disabled=false;
- box.innerHTML="<b>V_max "+fmt4(g.V)+" cm³, so ρ ≥ "+r+" Mg/m³ for "+fmt4(g.mlo)+" g</b><div class=mute>V_max = "+fmt4(g.A)+" × "+fmt4(g.t)+" / 10 = "+fmt4(g.V)+" cm³. ρ_min = "+fmt4(g.mlo)+" g / "+fmt4(g.V)+" cm³ = "+r+" g/cm³ = "+r+" Mg/m³."+(g.mhi!==g.mlo?" The lowest mass ("+fmt4(g.mlo)+" g) sets the limit; the thickness column in the table shows both "+fmt4(g.mlo)+" g and "+fmt4(g.mhi)+" g.":"")+"</div>"}
+ box.innerHTML="<div>V_max <span class=big>"+fmt4(g.V)+"</span> cm³, so ρ ≥ <span class=big>"+r+"</span> Mg/m³ for "+fmt4(g.mlo)+" g</div><div class=mute>V_max = "+fmt4(g.A)+" × "+fmt4(g.t)+" / 10 = "+fmt4(g.V)+" cm³. ρ_min = "+fmt4(g.mlo)+" g / "+fmt4(g.V)+" cm³ = "+r+" g/cm³ = "+r+" Mg/m³."+(g.mhi!==g.mlo?" The lowest mass ("+fmt4(g.mlo)+" g) sets the limit; the thickness column in the table shows both "+fmt4(g.mlo)+" g and "+fmt4(g.mhi)+" g.":"")+"</div>"}
 function applyGeoLimit(){const g=geo();if(!g.ok)return;const r=+g.rho.toPrecision(4);$("c_rmin").value=r;
  const L=(S.g2.on&&S.g2.k==="p0")?S.g2:((S.g3.on&&S.g3.k==="p0")?S.g3:(S.y==="p0"?S.g2:S.g3));
- L.on=true;L.k="p0";L.d="min";L.v=r;L.vk="p0";syncGuides();update();if(LAST)liveAdvisor()}
+ L.on=true;L.k="p0";L.d="min";L.v=r;L.vk="p0";S.geoPushed={slot:L===S.g2?"g2":"g3",v:r};syncGuides();update();if(LAST)liveAdvisor()}
 $("geouse").onclick=()=>{S.geoLimit=true;applyGeoLimit()};
 function liveAdvisor(){if(!LAST){refreshSteps();return}const cfg=readCfg();cfg.name="";cfg.desc="";if(!validCfg(cfg))return;renderPart(evalPart(cfg),null);$("pstat").textContent="Table refreshed with the new inputs; comments regenerated from the data."}
 ["gx_mass","gx_min","gx_area","gx_t"].forEach(id=>live($(id),()=>{renderGeo();if(S.geoLimit)applyGeoLimit();else liveAdvisor();refreshSteps();save()}));
@@ -853,7 +925,9 @@ const HINTS=["Step 1 of 5, the part: enter its mass, footprint and thickness to 
 function limitsList(cfg){const a=[];CONS.forEach(c=>{if(cfg[c[0]]!=null)a.push(c[3]+(c[2]==="min"?" ≥ ":" ≤ ")+cfg[c[0]]+" "+c[4])});(cfg.custom?cfg.custom.limits:[]).forEach(l=>a.push(P[l.p][1]+(l.dir==="min"?" ≥ ":" ≤ ")+l.val+" "+P[l.p][2]));if(cfg.elec!=="any")a.push("electrical: "+cfg.elec);return a}
 function refreshSteps(){const g=geo(),shown=D.filter(vis).length,passN=D.filter(m=>vis(m)&&pass(m)).length,any=S.g1.on||S.g2.on||S.g3.on;
  const sm={};
- sm[1]=g.ok?"Part: "+(g.mhi!==g.mlo?fmt4(g.mlo)+"–"+fmt4(g.mhi):fmt4(g.mlo))+" g, "+fmt4(g.A)+" cm², "+fmt4(g.t)+" mm, ρ ≥ "+fmt4(g.rho):"Optional: not set";
+ const rmv=parseFloat($("c_rmin").value),rshow=isFinite(rmv)&&rmv>0?", ρ ≥ "+fmt4(rmv):(S.geoLimit&&g.ok?", ρ ≥ "+fmt4(g.rho):"");
+ sm[1]=g.ok?"Part: "+(g.mhi!==g.mlo?fmt4(g.mlo)+"–"+fmt4(g.mhi):fmt4(g.mlo))+" g, "+fmt4(g.A)+" cm², "+fmt4(g.t)+" mm"+rshow:(rshow?"Min density"+rshow.slice(1):"");
+ geoBtn();
  sm[2]="Chart: "+(S.preset>=0?PRE[S.preset][0].replace(" · "," ").replace(/ \(.*\)$/,""):"Custom selection")+", "+(any?passN+" of "+D.length+" pass":shown+" of "+D.length+" shown");
  const ls=[];for(const L of[S.g2,S.g3])if(L.on&&L.v>0)ls.push(limText(L));if(S.g1.on&&S.g1.c)ls.push("slope m "+S.g1.m);
  sm[3]=ls.length?"Limits: "+ls.join("; "):(S.skip3?"Limits: none needed":"Not set yet");
@@ -864,9 +938,9 @@ function refreshSteps(){const g=geo(),shown=D.filter(vis).length,passN=D.filter(
  for(let i=1;i<=5;i++){$("sm"+i).textContent=sm[i];$("st"+i).classList.toggle("done",done[i]);document.querySelector("#stepper [data-s='"+i+"']").classList.toggle("done",done[i])}
  if(cfg){const l=limitsList(cfg);$("limsum").textContent="Limits in force: "+(l.length?l.join(", "):"none")+(g.ok?" (Min density comes from step 1)":"")+"."}
  $("chartinfo").textContent="Y: "+axName("y")+"  ·  X: "+axName("x")}
-function openStep(n){S.open=n;document.querySelectorAll(".step").forEach(el=>{const o=+el.dataset.s===n;el.classList.toggle("open",o);el.querySelector(".sb").hidden=!o;el.querySelector(".sh").setAttribute("aria-expanded",o)});
+function openStep(n){S.open=n;document.querySelectorAll(".step").forEach(el=>{const o=+el.dataset.s===n;el.classList.toggle("open",o);el.querySelector(".sb").hidden=!o;el.querySelector(".shb").setAttribute("aria-expanded",o)});
  document.querySelectorAll("#stepper button").forEach(b=>b.classList.toggle("cur",+b.dataset.s===n));$("hint").textContent=HINTS[n-1];save()}
-document.querySelectorAll(".sh,#stepper button").forEach(b=>b.onclick=()=>{const n=+b.dataset.s;openStep(n);$("st"+n).scrollIntoView({block:"start",behavior:"smooth"})});
+document.querySelectorAll(".shb,#stepper button").forEach(b=>b.onclick=()=>{const n=+b.dataset.s;openStep(n);$("st"+n).scrollIntoView({block:"start",behavior:"smooth"})});
 document.querySelectorAll(".next").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;openStep(n);$("st"+n).scrollIntoView({block:"start",behavior:"smooth"})});
 $("selx").onclick=()=>select(null);
 $("refbtn").onclick=()=>{$("drawer").hidden=!$("drawer").hidden};$("drawerx").onclick=()=>{$("drawer").hidden=true};
@@ -877,23 +951,67 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$("drawer").hidden=t
  $("chartbar").onclick=()=>set(!box.classList.contains("strip"));
  new ResizeObserver(()=>document.documentElement.style.setProperty("--chh",($("chartwrap").offsetHeight+6)+"px")).observe($("chartwrap"))})();
 
+// ---------- v5: display, chip, resets ----------
+const reduced=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||document.documentElement.dataset.motion==="reduced";
+function setChip(n,lim){const el=$("passchip");el._n=n;el._txt=" of "+D.length+(lim?" pass":" shown");
+ if(!el._ran&&!reduced()){el._ran=1;el._t0=performance.now();(function f(){const p=Math.min(1,(performance.now()-el._t0)/600);el.textContent=Math.round(el._n*p)+el._txt;if(p<1)requestAnimationFrame(f)})()}
+ else if(!el._ran||performance.now()-el._t0>700){el._ran=1;el.textContent=n+el._txt}}
+function drawIn(){if(reduced()){FADE=1;draw();return}FADE=0;const t0=performance.now();(function f(){FADE=Math.min(1,(performance.now()-t0)/500);draw();if(FADE<1)requestAnimationFrame(f)})()}
+function segSync(){for(const[id,L]of[["g2",S.g2],["g3",S.g3]])$(id+"seg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===L.d))}
+["g2","g3"].forEach(id=>$(id+"seg").querySelectorAll("button").forEach(b=>b.onclick=()=>{$(id+"d").value=b.dataset.v;$(id+"d").dispatchEvent(new Event("change"))}));
+function geoBtn(){const b=$("geouse"),p=S.geoPushed,L=p&&S[p.slot],act=!!(L&&L.on&&L.k==="p0"&&L.d==="min"&&L.v===p.v);b.className=act?"led":"acc";b.style.setProperty("--c","var(--good)");b.textContent=act?"Density limit set":"Use as density limit"}
+const UIK="ashby-ui";let UI={theme:"light",density:"comfortable",motion:"normal"};
+try{Object.assign(UI,JSON.parse(localStorage.getItem(UIK)||"{}"))}catch(e){}
+const mqd=matchMedia("(prefers-color-scheme:dark)");
+function applyUI(){const h=document.documentElement;h.dataset.theme=UI.theme==="system"?(mqd.matches?"graphite":"light"):UI.theme;h.dataset.density=UI.density;h.dataset.motion=UI.motion;
+ document.querySelectorAll("[data-ui]").forEach(s=>s.querySelectorAll("button").forEach(b=>b.classList.toggle("on",UI[s.dataset.ui]===b.dataset.v)));
+ try{localStorage.setItem(UIK,JSON.stringify(UI))}catch(e){}if(W)draw()}
+document.querySelectorAll("[data-ui]").forEach(s=>s.querySelectorAll("button").forEach(b=>b.onclick=()=>{UI[s.dataset.ui]=b.dataset.v;applyUI()}));
+if(mqd.addEventListener)mqd.addEventListener("change",()=>{if(UI.theme==="system")applyUI()});
+applyUI();
+
+const DEFCUST=()=>({x:[{p:1,e:1},{p:0,e:-1},{p:5,e:0}],y:[{p:2,e:1},{p:0,e:-1},{p:5,e:0}]});
+function ask(msg,yes,label){show("Please confirm","<p>"+msg+"</p><div class=row><button class=acc id=cfy>"+label+"</button><button id=cfn>Keep it</button></div>");$("cfy").onclick=()=>{$("ov").style.display="none";yes()};$("cfn").onclick=()=>{$("ov").style.display="none"}}
+const RESETS={
+ 1(){["gx_mass","gx_min","gx_area","gx_t","c_rmin"].forEach(id=>{$(id).value=""});
+  const p=S.geoPushed;if(p){const L=S[p.slot];if(L.on&&L.k==="p0"&&L.d==="min"&&L.v===p.v){L.on=false;L.v=null;L.vk=null}}
+  S.geoPushed=null;S.geoLimit=false;document.querySelectorAll("#pres .tcol").forEach(e=>e.remove());
+  renderGeo();syncGuides();update(true)},
+ 2(){S.on=new Set(CLS.map(c=>c[0]));S.excl=new Set();S.hideEst=false;$("hideest").checked=false;S.cust=DEFCUST();$("preset").value=0;$("preset").onchange()},
+ 3(){const d=S.preset>=0?PRE[S.preset][3][0][0]:1;S.g1={on:false,m:d,c:null};
+  S.g2={on:false,d:"min",v:null,k:axisKey("y"),vk:null};S.g3={on:false,d:"max",v:null,k:axisKey("x"),vk:null};
+  if(S.geoLimit){$("c_rmin").value="";S.geoLimit=false}S.geoPushed=null;S.skip3=false;S.place=false;$("place").checked=false;cv.style.cursor="grab";
+  renderGeo();syncGuides();update(true)},
+ 4(deep){LAST=null;SUMMARY="";$("psum").innerHTML="";$("pres").innerHTML="";$("pstat").textContent="";
+  $("pfunc").value=FL[0].id;$("pfunc").onchange();$("pobj").value="mass";
+  $("cu_name").value="";$("cu_obj").value="";for(let i=0;i<3;i++){$("cu_p"+i).selectedIndex=0;$("cu_e"+i).value=0}$("cu_dir").value="max";[...$("cu_trad").options].forEach(o=>{o.selected=false});
+  S.sortDir=null;S.short=new Set();
+  if(deep){["c_t","c_p","c_k","c_e","c_s","c_r","pname","pdesc"].forEach(id=>{$(id).value=""});$("c_el").value="any";$("prule").value="best";for(let i=0;i<4;i++){$("cu_lp"+i).value="";$("cu_lv"+i).value="";$("cu_ld"+i).value="min"}}
+  draw();renderRank();refreshSteps();save()},
+ 5(){S.copied=false;$("ov").style.display="none";S.table=false;$("ct").classList.remove("on");table();refreshSteps();save()}};
+document.querySelectorAll(".rs").forEach(b=>b.onclick=()=>{const n=+b.dataset.r;
+ if(n===4)ask("Clear the built table?",()=>RESETS[4](),"Clear table");
+ else if(n===5)ask("Clear the copied marks and close the export boxes?",()=>RESETS[5](),"Clear export");
+ else RESETS[n]()});
+$("startover").onclick=()=>ask("Start over? This clears the part, chart, limits, table and exports.",()=>{for(let n=1;n<=5;n++)RESETS[n](true);fit();select(null);$("drawer").hidden=true;openStep(1);draw();refreshSteps();save()},"Start over");
+
 // ---------- keep work across reloads ----------
 const SKEY="ashby-explorer-v4";
 function saveNow(){try{const inp={};document.querySelectorAll("#steps input,#steps select,#steps textarea").forEach(el=>{if(!el.id)return;if(el.type==="checkbox")inp[el.id]=el.checked;else if(el.multiple)inp[el.id]=[...el.selectedOptions].map(o=>o.value);else inp[el.id]=el.value});
- localStorage.setItem(SKEY,JSON.stringify({v:4,inp,open:S.open,preset:S.preset,x:S.x,y:S.y,cust:S.cust,idxTerms:S.idxTerms,idxName:S.idxName,idxGoal:S.idxGoal,on:[...S.on],excl:[...S.excl],hideEst:S.hideEst,rule:S.rule,g1:S.g1,g2:S.g2,g3:S.g3,sortDir:S.sortDir,skip3:S.skip3,copied:S.copied,geoLimit:S.geoLimit,built:!!LAST}))}catch(e){}}
+ localStorage.setItem(SKEY,JSON.stringify({v:4,inp,open:S.open,preset:S.preset,x:S.x,y:S.y,cust:S.cust,idxTerms:S.idxTerms,idxName:S.idxName,idxGoal:S.idxGoal,on:[...S.on],excl:[...S.excl],hideEst:S.hideEst,rule:S.rule,g1:S.g1,g2:S.g2,g3:S.g3,sortDir:S.sortDir,skip3:S.skip3,copied:S.copied,geoLimit:S.geoLimit,geoPushed:S.geoPushed||null,built:!!LAST}))}catch(e){}}
 let svT;function save(){clearTimeout(svT);svT=setTimeout(saveNow,250)}
 document.addEventListener("input",save);document.addEventListener("change",save);
 function restore(){let o=null;try{o=JSON.parse(localStorage.getItem(SKEY)||"null")}catch(e){}
  if(!o||o.v!==4)return false;
  for(const[id,v]of Object.entries(o.inp||{})){const el=$(id);if(!el)continue;if(el.type==="checkbox")el.checked=!!v;else if(el.multiple){const a=Array.isArray(v)?v:[];[...el.options].forEach(op=>{op.selected=a.includes(op.value)})}else el.value=v}
- Object.assign(S,{preset:o.preset,x:o.x,y:o.y,cust:o.cust,idxTerms:o.idxTerms||[],idxName:o.idxName||"",idxGoal:o.idxGoal||"max",on:new Set(o.on),excl:new Set(o.excl),hideEst:!!o.hideEst,rule:o.rule,g1:o.g1,g2:o.g2,g3:o.g3,sortDir:o.sortDir||null,skip3:!!o.skip3,copied:!!o.copied,geoLimit:!!o.geoLimit});
+ Object.assign(S,{preset:o.preset,x:o.x,y:o.y,cust:o.cust,idxTerms:o.idxTerms||[],idxName:o.idxName||"",idxGoal:o.idxGoal||"max",on:new Set(o.on),excl:new Set(o.excl),hideEst:!!o.hideEst,rule:o.rule,g1:o.g1,g2:o.g2,g3:o.g3,sortDir:o.sortDir||null,skip3:!!o.skip3,copied:!!o.copied,geoLimit:!!o.geoLimit,geoPushed:o.geoPushed||null});
  $("pfunc").onchange();custUI("x");custUI("y");compute();fit();syncGuides();update(true);
  if(o.built){const cfg=readCfg();cfg.name="";cfg.desc="";if(validCfg(cfg))renderPart(evalPart(cfg),null)}
  openStep(o.open||1);return true}
 
 (function init(){let ok=false;try{ok=restore()}catch(e){ok=false;try{localStorage.removeItem(SKEY)}catch(_){}location.reload();return}
  if(!ok){$("preset").value=0;$("preset").onchange();openStep(1)}
- renderGeo();refreshSteps()})();
+ renderGeo();refreshSteps();drawIn()})();
 </script>
 </body>
 </html>
